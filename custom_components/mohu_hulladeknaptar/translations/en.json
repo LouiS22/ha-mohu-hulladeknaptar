@@ -1,0 +1,82 @@
+{
+  "title": "MOHU Waste Calendar",
+  "config": {
+    "step": {
+      "user": {
+        "title": "MOHU Waste Calendar",
+        "description": "Collection days come from the MOHU Budapest address search, so only Budapest addresses can be added for now. You pick the address in the next steps.",
+        "data": {
+          "language": "Language",
+          "verify_ssl": "Verify certificate"
+        },
+        "data_description": {
+          "language": "Language of the entities, the calendar and the cards.",
+          "verify_ssl": "Turn this off only if connecting fails with a certificate error."
+        }
+      },
+      "district": {
+        "title": "District",
+        "data": { "district": "District and postcode" }
+      },
+      "street": {
+        "title": "Street",
+        "description": "You can type to search the list.",
+        "data": { "street": "Street" }
+      },
+      "house": {
+        "title": "House number",
+        "data": { "house_number": "House number" }
+      },
+      "types": {
+        "title": "Waste types",
+        "description": "{address}\n\nThese types have collections scheduled at this address now. Types that appear later (garden waste in spring, for example) are added automatically.",
+        "data": { "types": "Types to show" }
+      }
+    },
+    "error": {
+      "cannot_connect": "The MOHU site can't be reached. Try again later.",
+      "invalid_certificate": "The MOHU site's certificate can't be verified. You can continue with verification turned off, but the connection's authenticity is then not guaranteed.",
+      "address_not_found": "The MOHU calendar has no entry for this address.",
+      "unexpected_response": "The MOHU site gave an unexpected answer. Its structure may have changed.",
+      "no_types": "Pick at least one waste type."
+    },
+    "abort": {
+      "already_configured": "This address has already been added."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "language": "Language",
+          "types": "Types to show",
+          "reminder_start": "Reminder starts on the day before collection",
+          "reminder_end": "Reminder ends on collection day"
+        },
+        "data_description": {
+          "reminder_start": "The \"Bins due out\" sensor turns on at this time.",
+          "reminder_end": "After this the \"Put out\" switch refers to the next collection."
+        }
+      }
+    },
+    "error": {
+      "no_types": "Pick at least one waste type."
+    }
+  },
+  "selector": {
+    "language": {
+      "options": { "hu": "Magyar", "en": "English" }
+    }
+  },
+  "issues": {
+    "address_not_found": {
+      "title": "Address not found in the MOHU calendar",
+      "description": "The MOHU calendar no longer has this address: {address}. Remove it and add it again in the integration."
+    },
+    "source_unavailable": {
+      "title": "The waste calendar has not updated for days",
+      "description": "The calendar of this address could not be fetched for more than three days: {address}. The last saved collection days are shown, and they may have changed since."
+    }
+  }
+}

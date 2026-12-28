@@ -1,0 +1,17 @@
+# MOHU Waste Calendar
+
+Home Assistant integration that shows the waste collection days of one address as sensors, a calendar and five dashboard cards. [Magyar](README.md)
+
+![Cards](images/cards-en.png)
+
+> Unofficial project, not affiliated with MOHU.
+
+**Coverage:** Budapest addresses for now. Data comes from the MOHU Budapest address search ([mohubudapest.hu/hulladeknaptar](https://mohubudapest.hu/hulladeknaptar)), which covers the current week and the next four. The national calendar at mohu.hu is not connected yet.
+
+**Install:** in HACS add `https://github.com/LouiS22/ha-mohu-hulladeknaptar` as a custom repository of type Integration, download it, restart Home Assistant, then add the *MOHU Hulladéknaptár* integration. Requires Home Assistant 2026.3 or later.
+
+**Language:** Hungarian is the default. Choose English in the first setup step or later in the integration's options. It applies to entity names, calendar events and cards. A card can override it with `language: en`.
+
+**Cards:** `custom:mohu-kovetkezo-card` (next collection), `custom:mohu-naptar-card` (month), `custom:mohu-lista-card` (list), `custom:mohu-kukasor-card` (bins), `custom:mohu-egysoros-card` (compact). They install with the integration and have a visual editor, where you can pick which waste types to show.
+
+The [Hungarian README](README.md) lists every option.

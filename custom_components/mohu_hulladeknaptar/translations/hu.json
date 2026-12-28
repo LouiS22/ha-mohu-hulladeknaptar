@@ -1,0 +1,82 @@
+{
+  "title": "MOHU Hulladéknaptár",
+  "config": {
+    "step": {
+      "user": {
+        "title": "MOHU Hulladéknaptár",
+        "description": "A szállítási napokat a MOHU Budapest címkeresője adja, ezért jelenleg budapesti cím vehető fel. A címet a következő lépésekben kell kiválasztani.",
+        "data": {
+          "language": "Nyelv",
+          "verify_ssl": "Tanúsítvány ellenőrzése"
+        },
+        "data_description": {
+          "language": "Az entitások, a naptár és a kártyák nyelve.",
+          "verify_ssl": "Csak akkor kapcsold ki, ha a kapcsolódás tanúsítványhibával leáll."
+        }
+      },
+      "district": {
+        "title": "Kerület",
+        "data": { "district": "Kerület és irányítószám" }
+      },
+      "street": {
+        "title": "Közterület",
+        "description": "A listában gépelve is kereshetsz.",
+        "data": { "street": "Közterület" }
+      },
+      "house": {
+        "title": "Házszám",
+        "data": { "house_number": "Házszám" }
+      },
+      "types": {
+        "title": "Hulladékfajták",
+        "description": "{address}\n\nEzekre a fajtákra van most kiírt szállítás a címen. Amelyik később jelenik meg (például tavasszal a zöldhulladék), magától bekerül.",
+        "data": { "types": "Megjelenítendő fajták" }
+      }
+    },
+    "error": {
+      "cannot_connect": "A MOHU oldala nem érhető el. Próbáld újra később.",
+      "invalid_certificate": "A MOHU oldalának tanúsítványa nem ellenőrizhető. Az ellenőrzés kikapcsolásával folytatható, ilyenkor a kapcsolat hitelessége nem garantált.",
+      "address_not_found": "Ehhez a címhez nincs találat a MOHU naptárában.",
+      "unexpected_response": "A MOHU oldala váratlan választ adott. Lehet, hogy megváltozott a felépítése.",
+      "no_types": "Válassz legalább egy hulladékfajtát."
+    },
+    "abort": {
+      "already_configured": "Ez a cím már fel van véve."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Beállítások",
+        "data": {
+          "language": "Nyelv",
+          "types": "Megjelenítendő fajták",
+          "reminder_start": "Emlékeztető kezdete a szállítás előtti napon",
+          "reminder_end": "Emlékeztető vége a szállítás napján"
+        },
+        "data_description": {
+          "reminder_start": "Ekkor kapcsol be a „Ki kell tenni” érzékelő.",
+          "reminder_end": "Ezután már a következő szállításra vonatkozik a „Kitéve” kapcsoló."
+        }
+      }
+    },
+    "error": {
+      "no_types": "Válassz legalább egy hulladékfajtát."
+    }
+  },
+  "selector": {
+    "language": {
+      "options": { "hu": "Magyar", "en": "English" }
+    }
+  },
+  "issues": {
+    "address_not_found": {
+      "title": "A cím nem található a MOHU naptárában",
+      "description": "A MOHU naptára már nem ismeri ezt a címet: {address}. Töröld, és vedd fel újra az integrációban."
+    },
+    "source_unavailable": {
+      "title": "Napok óta nem frissül a hulladéknaptár",
+      "description": "Több mint három napja nem sikerült lekérdezni ennek a címnek a naptárát: {address}. Addig a legutóbb mentett szállítási napok látszanak, ezek közben megváltozhattak."
+    }
+  }
+}

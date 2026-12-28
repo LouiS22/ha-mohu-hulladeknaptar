@@ -1,2 +1,98 @@
-# ha-mohu-hulladeknaptar
-MOHU hulladéknaptár Home Assistanthoz
+# MOHU Hulladéknaptár
+
+Home Assistant integráció: a megadott cím hulladékszállítási napjai szenzorként, naptárként és öt grafikus kártyán. [English](README.en.md)
+
+![Kártyák](images/kartyak.png)
+
+> Nem hivatalos projekt, a MOHU-hoz nincs köze.
+
+## Mely címekre működik?
+
+Jelenleg **budapesti címekre**. Az adatok forrása a MOHU Budapest címkeresője ([mohubudapest.hu/hulladeknaptar](https://mohubudapest.hu/hulladeknaptar)), amely az aktuális hetet és az azt követő négy hetet adja meg.
+
+A MOHU országos naptára ([mohu.hu/hu/hulladeknaptar](https://mohu.hu/hu/hulladeknaptar)) még nincs bekötve. Az adatforrások külön modulban vannak (`sources/`), így a többi rész módosítása nélkül hozzáadható.
+
+## Telepítés
+
+1. HACS → jobb felső menü → **Egyéni tárolók** → `https://github.com/LouiS22/ha-mohu-hulladeknaptar`, típus: **Integráció**.
+2. Töltsd le a „MOHU Hulladéknaptár” integrációt, és indítsd újra a Home Assistantot.
+3. **Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → MOHU Hulladéknaptár**.
+4. Válaszd ki a nyelvet, a kerületet, a közterületet, a házszámot és a megjelenítendő hulladékfajtákat.
+
+HACS nélkül: másold a `custom_components/mohu_hulladeknaptar` mappát a Home Assistant `config/custom_components` mappájába, majd indítsd újra.
+
+Legalább Home Assistant 2026.3 kell hozzá. Több cím is felvehető, mindegyik külön eszköz lesz, és mindig csak a saját szállításait mutatja.
+
+## Entitások
+
+| Entitás | Tartalom |
+| --- | --- |
+| Következő szállítás | a legközelebbi szállítás napja, attribútumban a hátralévő napok és a fajták |
+| Kommunális, szelektív, kerti zöld, konyhai hulladék | a fajta következő napja és a további időpontok |
+| Ki kell tenni | bekapcsol a szállítás előtti este (alapból 18:00), kikapcsol, ha kitetted, vagy reggel (alapból 8:00) |
+| Kitéve | kapcsoló a soron következő szállításhoz, utána magától kikapcsol |
+| Hulladéknaptár | naptár, fajtánként egy egész napos eseménnyel |
+| Utolsó sikeres frissítés | diagnosztika |
+
+Csak olyan fajta jelenik meg, amelyre a címen volt már kiírt szállítás. A később megjelenő fajta (például tavasszal a zöldhulladék) magától bekerül. A fajták, a nyelv és az emlékeztető ideje az integráció **Beállítás** gombjával módosítható.
+
+A naptár 12 óránként frissül. Ha a MOHU oldala nem érhető el, a legutóbb mentett napok maradnak, három nap után pedig a Home Assistant jelzi a hibát.
+
+## Kártyák
+
+A kártyák az integrációval együtt települnek, külön erőforrást nem kell felvenni. A kártyaválasztóban a „MOHU” szóra keresve találod őket.
+
+| Kártya | Típus |
+| --- | --- |
+| Következő szállítás, lapozható, „Kitettem” gombbal | `custom:mohu-kovetkezo-card` |
+| Havi naptár, a napokra koppintva részletekkel | `custom:mohu-naptar-card` |
+| Szállítások listája hetekre bontva | `custom:mohu-lista-card` |
+| Kukasor, koppintásra a fajta további időpontjai | `custom:mohu-kukasor-card` |
+| Egysoros | `custom:mohu-egysoros-card` |
+
+Minden beállítás elérhető a vizuális szerkesztőben:
+
+| Kulcs | Jelentés | Alapérték |
+| --- | --- | --- |
+| `entity` | a cím „Következő szállítás” szenzora | az első cím |
+| `types` | megjelenített fajták: `communal`, `selective`, `green`, `bio`, `other` | a címen elérhető összes |
+| `title` | a kártya címe, üresen elrejthető | a kártya neve |
+| `show_filter` | szűrőgombok a kártyán | naptár és lista: igen |
+| `show_address` | cím megjelenítése | nem |
+| `show_button` | „Kitettem” gomb | igen |
+| `max_items` | ennyi szállítás látszik elsőre (lista) | 5 |
+| `language` | `hu` vagy `en` | az integráció nyelve |
+
+```yaml
+type: custom:mohu-naptar-card
+types:
+  - selective
+  - green
+```
+
+## Értesítés telefonra
+
+Cseréld ki a két entitást és a telefonod nevét a sajátodra.
+
+```yaml
+alias: Kuka kitétele
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.CIM_ki_kell_tenni
+    to: "on"
+actions:
+  - action: notify.mobile_app_TELEFON
+    data:
+      title: Ki kell tenni a kukát
+      message: "{{ state_attr('binary_sensor.CIM_ki_kell_tenni', 'types') | join(', ') }}"
+```
+
+## Hibaelhárítás
+
+- **Tanúsítványhiba a beállításkor:** az ellenőrzés az első lépésben kikapcsolható. Ilyenkor a kapcsolat hitelessége nem garantált.
+- **Nem jelenik meg a kártya frissítés után:** töltsd újra az oldalt, a mobilalkalmazásban pedig ürítsd a felület gyorsítótárát.
+- Hibajelentéshez csatold az integráció letölthető diagnosztikáját, ebben a címed nem szerepel.
+
+## Köszönet
+
+A MOHU Budapest címkeresőjének lekérdezési módját a [hacs_waste_collection_schedule](https://github.com/mampfes/hacs_waste_collection_schedule) és az [fkf-garbage-collection](https://github.com/amaximus/fkf-garbage-collection) projekt tette ismertté. A kártyák ikonjai: [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0).
