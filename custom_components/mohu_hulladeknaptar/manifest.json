@@ -1,6 +1,7 @@
 {
   "domain": "mohu_hulladeknaptar",
   "name": "MOHU Hulladéknaptár",
+  "categories": ["local_services", "productivity_information.calendars_todos"],
   "codeowners": ["@LouiS22"],
   "config_flow": true,
   "dependencies": ["frontend", "http"],
