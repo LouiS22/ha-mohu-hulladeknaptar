@@ -164,6 +164,13 @@
       (id) => id.startsWith("sensor.") && hass.states[id].attributes.integration === DOMAIN,
     );
 
+  /** Az integráció bármelyik entitásához a cím fő szenzora. */
+  const mainEntityOf = (hass, entityId) => {
+    const entry = hass.entities?.[entityId];
+    if (entry?.platform !== DOMAIN) return undefined;
+    return mainEntities(hass).find((id) => hass.entities[id]?.device_id === entry.device_id);
+  };
+
   const todayIn = (hass) =>
     new Intl.DateTimeFormat("en-CA", {
       timeZone: hass?.config?.time_zone,
@@ -856,7 +863,17 @@
   ].forEach(([type, cls, name, description]) => {
     define(type, cls);
     if (!window.customCards.some((card) => card.type === type)) {
-      window.customCards.push({ type, name, description, preview: true, documentationURL: DOCS });
+      window.customCards.push({
+        type,
+        name,
+        description,
+        preview: true,
+        documentationURL: DOCS,
+        getEntitySuggestion: (hass, entityId) => {
+          const entity = mainEntityOf(hass, entityId);
+          return entity ? { config: { type: `custom:${type}`, entity } } : null;
+        },
+      });
     }
   });
 })();

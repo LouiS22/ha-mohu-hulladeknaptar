@@ -29,6 +29,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths([StaticPathConfig(url, str(path), True)])
     version = (await async_get_integration(hass, DOMAIN)).version
     add_extra_js_url(hass, f"{url}?v={version}")
+    # Régebbi böngészőknek a felület másik változata töltődik be, oda külön kell felvenni.
+    add_extra_js_url(hass, f"{url}?v={version}", es5=True)
     return True
 
 

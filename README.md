@@ -46,7 +46,9 @@ Minden magyarul indul, a Home Assistant nyelvétől függetlenül: a beállítá
 
 ## Kártyák
 
-A kártyák az integrációval együtt települnek, külön erőforrást nem kell felvenni. A kártyaválasztóban a „MOHU” szóra keresve találod őket.
+A kártyák az integrációval együtt települnek, külön erőforrást nem kell felvenni. Előbb vegyél fel egy címet, enélkül a kártyák sem töltődnek be.
+
+Az irányítópult szerkesztésekor a kártya hozzáadásánál válts a **Kártya szerint** fülre, és keress a „MOHU” szóra. Az **Entitás szerint** fülön a cím bármelyik entitását kiválasztva is megjelennek a javaslatok között.
 
 | Kártya | Típus |
 | --- | --- |

@@ -2,6 +2,11 @@
 
 Verziószámozás: új funkciónál és törlésnél a második, javításnál a harmadik szám nő.
 
+## 0.1.2
+
+- A kártyaválasztó az „Entitás szerint” fülön is felajánlja a kártyákat, ha az integráció valamelyik entitását választod.
+- A kártyák régebbi böngészőkben is betöltődnek.
+
 ## 0.1.1
 
 - A beállító ablakok és a hibajelzések is magyarul indulnak, akkor is, ha a Home Assistant nyelve más. Az angol az első lépésben választható.
