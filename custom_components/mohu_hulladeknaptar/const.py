@@ -75,3 +75,13 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
 def text(language: str, key: str) -> str:
     """A kulcshoz tartozó felirat a választott nyelven."""
     return TEXTS.get(language, TEXTS[DEFAULT_LANGUAGE])[key]
+
+
+def translation_key(language: str, key: str) -> str:
+    """A felületi szöveg kulcsa a választott nyelven.
+
+    A Home Assistant a saját nyelve szerint választ fordítási fájlt, itt viszont a magyar
+    az alapértelmezett, és az angol külön választható. Ezért mindkét fájl mindkét nyelvet
+    tartalmazza, az angol szövegek kulcsa ``_en`` végződésű.
+    """
+    return key if language == DEFAULT_LANGUAGE else f"{key}_{language}"

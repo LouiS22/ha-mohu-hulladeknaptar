@@ -41,6 +41,7 @@ from .const import (
     DOMAIN,
     LANGUAGES,
     text,
+    translation_key,
 )
 from .coordinator import open_source, sort_types
 from .sources import (
@@ -98,6 +99,9 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
         self._houses: list[Choice] = []
         self._types: list[str] = []
 
+    def _key(self, key: str) -> str:
+        return translation_key(self._language, key)
+
     async def _ask[T](
         self, question: Callable[[MohuBudapest], Awaitable[T]], errors: dict[str, str]
     ) -> T | None:
@@ -109,14 +113,14 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
                 assert isinstance(source, MohuBudapest)
                 return await question(source)
         except SourceSslError:
-            errors["base"] = "invalid_certificate"
+            errors["base"] = self._key("invalid_certificate")
         except SourceConnectionError:
-            errors["base"] = "cannot_connect"
+            errors["base"] = self._key("cannot_connect")
         except AddressNotFound:
-            errors["base"] = "address_not_found"
+            errors["base"] = self._key("address_not_found")
         except SourceError as err:
             _LOGGER.warning("A MOHU válasza nem értelmezhető: %s", err)
-            errors["base"] = "unexpected_response"
+            errors["base"] = self._key("unexpected_response")
         return None
 
     async def async_step_user(
@@ -131,7 +135,7 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._districts = districts
                 return await self.async_step_district()
         return self.async_show_form(
-            step_id="user",
+            step_id=self._key("user"),
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_LANGUAGE, default=self._language): LANGUAGE_SELECTOR,
@@ -155,7 +159,7 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._streets = streets
                 return await self.async_step_street()
         return self.async_show_form(
-            step_id="district",
+            step_id=self._key("district"),
             data_schema=vol.Schema({vol.Required(CONF_DISTRICT): _dropdown(self._districts)}),
             errors=errors,
         )
@@ -174,7 +178,7 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._houses = houses
                 return await self.async_step_house()
         return self.async_show_form(
-            step_id="street",
+            step_id=self._key("street"),
             data_schema=vol.Schema({vol.Required(CONF_STREET): _dropdown(self._streets)}),
             errors=errors,
         )
@@ -191,13 +195,15 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
                     address[key] for key in (CONF_SOURCE, CONF_DISTRICT, CONF_STREET, CONF_HOUSE)
                 )
             )
-            self._abort_if_unique_id_configured()
+            self._abort_if_unique_id_configured(
+                error=self._key("already_configured")
+            )
             if schedule := await self._ask(lambda s: s.schedule(address), errors):
                 self._data = address
                 self._types = sort_types({k for kinds in schedule.values() for k in kinds})
                 return await self.async_step_types()
         return self.async_show_form(
-            step_id="house",
+            step_id=self._key("house"),
             data_schema=vol.Schema({vol.Required(CONF_HOUSE): _dropdown(self._houses)}),
             errors=errors,
         )
@@ -226,9 +232,9 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_REMINDER_END: DEFAULT_REMINDER_END,
                     },
                 )
-            errors[CONF_TYPES] = "no_types"
+            errors[CONF_TYPES] = self._key("no_types")
         return self.async_show_form(
-            step_id="types",
+            step_id=self._key("types"),
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_TYPES, default=self._types): _type_selector(
@@ -239,6 +245,13 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders={"address": self._title},
         )
+
+    # Az angol szövegű lépések ugyanazt teszik.
+    async_step_user_en = async_step_user
+    async_step_district_en = async_step_district
+    async_step_street_en = async_step_street
+    async_step_house_en = async_step_house
+    async_step_types_en = async_step_types
 
     @staticmethod
     @callback
@@ -264,7 +277,7 @@ class MohuOptionsFlow(OptionsFlowWithReload):
 
         if user_input is not None:
             if types and not user_input[CONF_TYPES]:
-                errors[CONF_TYPES] = "no_types"
+                errors[CONF_TYPES] = translation_key(language, "no_types")
             else:
                 wanted = user_input.pop(CONF_TYPES, None)
                 if wanted is None:
@@ -295,5 +308,9 @@ class MohuOptionsFlow(OptionsFlowWithReload):
             )
         ] = TimeSelector()
         return self.async_show_form(
-            step_id="init", data_schema=vol.Schema(schema), errors=errors
+            step_id=translation_key(language, "init"),
+            data_schema=vol.Schema(schema),
+            errors=errors,
         )
+
+    async_step_init_en = async_step_init

@@ -1,5 +1,7 @@
 # MOHU Waste Calendar
 
+<img src="https://raw.githubusercontent.com/LouiS22/ha-mohu-hulladeknaptar/main/custom_components/mohu_hulladeknaptar/brand/icon.png" alt="Icon" width="96">
+
 Home Assistant integration that shows the waste collection days of one address as sensors, a calendar and five dashboard cards. [Magyar](README.md)
 
 ![Cards](images/cards-en.png)

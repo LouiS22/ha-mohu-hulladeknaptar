@@ -6,31 +6,77 @@
         "title": "MOHU Hulladéknaptár",
         "description": "A szállítási napokat a MOHU Budapest címkeresője adja, ezért jelenleg budapesti cím vehető fel. A címet a következő lépésekben kell kiválasztani.",
         "data": {
-          "language": "Nyelv",
+          "language": "Nyelv / Language",
           "verify_ssl": "Tanúsítvány ellenőrzése"
         },
         "data_description": {
-          "language": "Az entitások, a naptár és a kártyák nyelve.",
+          "language": "A beállítás, az entitások, a naptár és a kártyák nyelve.",
           "verify_ssl": "Csak akkor kapcsold ki, ha a kapcsolódás tanúsítványhibával leáll."
         }
       },
       "district": {
         "title": "Kerület",
-        "data": { "district": "Kerület és irányítószám" }
+        "data": {
+          "district": "Kerület és irányítószám"
+        }
       },
       "street": {
         "title": "Közterület",
         "description": "A listában gépelve is kereshetsz.",
-        "data": { "street": "Közterület" }
+        "data": {
+          "street": "Közterület"
+        }
       },
       "house": {
         "title": "Házszám",
-        "data": { "house_number": "Házszám" }
+        "data": {
+          "house_number": "Házszám"
+        }
       },
       "types": {
         "title": "Hulladékfajták",
         "description": "{address}\n\nEzekre a fajtákra van most kiírt szállítás a címen. Amelyik később jelenik meg (például tavasszal a zöldhulladék), magától bekerül.",
-        "data": { "types": "Megjelenítendő fajták" }
+        "data": {
+          "types": "Megjelenítendő fajták"
+        }
+      },
+      "user_en": {
+        "title": "MOHU Waste Calendar",
+        "description": "Collection days come from the MOHU Budapest address search, so only Budapest addresses can be added for now. You pick the address in the next steps.",
+        "data": {
+          "language": "Nyelv / Language",
+          "verify_ssl": "Verify certificate"
+        },
+        "data_description": {
+          "language": "Language of the setup, the entities, the calendar and the cards.",
+          "verify_ssl": "Turn this off only if connecting fails with a certificate error."
+        }
+      },
+      "district_en": {
+        "title": "District",
+        "data": {
+          "district": "District and postcode"
+        }
+      },
+      "street_en": {
+        "title": "Street",
+        "description": "You can type to search the list.",
+        "data": {
+          "street": "Street"
+        }
+      },
+      "house_en": {
+        "title": "House number",
+        "data": {
+          "house_number": "House number"
+        }
+      },
+      "types_en": {
+        "title": "Waste types",
+        "description": "{address}\n\nThese types have collections scheduled at this address now. Types that appear later (garden waste in spring, for example) are added automatically.",
+        "data": {
+          "types": "Types to show"
+        }
       }
     },
     "error": {
@@ -38,10 +84,16 @@
       "invalid_certificate": "A MOHU oldalának tanúsítványa nem ellenőrizhető. Az ellenőrzés kikapcsolásával folytatható, ilyenkor a kapcsolat hitelessége nem garantált.",
       "address_not_found": "Ehhez a címhez nincs találat a MOHU naptárában.",
       "unexpected_response": "A MOHU oldala váratlan választ adott. Lehet, hogy megváltozott a felépítése.",
-      "no_types": "Válassz legalább egy hulladékfajtát."
+      "no_types": "Válassz legalább egy hulladékfajtát.",
+      "cannot_connect_en": "The MOHU site can't be reached. Try again later.",
+      "invalid_certificate_en": "The MOHU site's certificate can't be verified. You can continue with verification turned off, but the connection's authenticity is then not guaranteed.",
+      "address_not_found_en": "The MOHU calendar has no entry for this address.",
+      "unexpected_response_en": "The MOHU site gave an unexpected answer. Its structure may have changed.",
+      "no_types_en": "Pick at least one waste type."
     },
     "abort": {
-      "already_configured": "Ez a cím már fel van véve."
+      "already_configured": "Ez a cím már fel van véve.",
+      "already_configured_en": "This address has already been added."
     }
   },
   "options": {
@@ -58,15 +110,32 @@
           "reminder_start": "Ekkor kapcsol be a „Ki kell tenni” érzékelő.",
           "reminder_end": "Ezután már a következő szállításra vonatkozik a „Kitéve” kapcsoló."
         }
+      },
+      "init_en": {
+        "title": "Options",
+        "data": {
+          "language": "Language",
+          "types": "Types to show",
+          "reminder_start": "Reminder starts on the day before collection",
+          "reminder_end": "Reminder ends on collection day"
+        },
+        "data_description": {
+          "reminder_start": "The \"Bins due out\" sensor turns on at this time.",
+          "reminder_end": "After this the \"Put out\" switch refers to the next collection."
+        }
       }
     },
     "error": {
-      "no_types": "Válassz legalább egy hulladékfajtát."
+      "no_types": "Válassz legalább egy hulladékfajtát.",
+      "no_types_en": "Pick at least one waste type."
     }
   },
   "selector": {
     "language": {
-      "options": { "hu": "Magyar", "en": "English" }
+      "options": {
+        "hu": "Magyar",
+        "en": "English"
+      }
     }
   },
   "issues": {
@@ -77,6 +146,14 @@
     "source_unavailable": {
       "title": "Napok óta nem frissül a hulladéknaptár",
       "description": "Több mint három napja nem sikerült lekérdezni ennek a címnek a naptárát: {address}. Addig a legutóbb mentett szállítási napok látszanak, ezek közben megváltozhattak."
+    },
+    "address_not_found_en": {
+      "title": "Address not found in the MOHU calendar",
+      "description": "The MOHU calendar no longer has this address: {address}. Remove it and add it again in the integration."
+    },
+    "source_unavailable_en": {
+      "title": "The waste calendar has not updated for days",
+      "description": "The calendar of this address could not be fetched for more than three days: {address}. The last saved collection days are shown, and they may have changed since."
     }
   }
 }

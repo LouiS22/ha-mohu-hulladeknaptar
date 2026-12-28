@@ -1,5 +1,7 @@
 # MOHU Hulladéknaptár
 
+<img src="https://raw.githubusercontent.com/LouiS22/ha-mohu-hulladeknaptar/main/custom_components/mohu_hulladeknaptar/brand/icon.png" alt="Ikon" width="96">
+
 Home Assistant integráció: a megadott cím hulladékszállítási napjai szenzorként, naptárként és öt grafikus kártyán. [English](README.en.md)
 
 ![Kártyák](images/kartyak.png)
@@ -37,6 +39,10 @@ Legalább Home Assistant 2026.3 kell hozzá. Több cím is felvehető, mindegyik
 Csak olyan fajta jelenik meg, amelyre a címen volt már kiírt szállítás. A később megjelenő fajta (például tavasszal a zöldhulladék) magától bekerül. A fajták, a nyelv és az emlékeztető ideje az integráció **Beállítás** gombjával módosítható.
 
 A naptár 12 óránként frissül. Ha a MOHU oldala nem érhető el, a legutóbb mentett napok maradnak, három nap után pedig a Home Assistant jelzi a hibát.
+
+## Nyelv
+
+Minden magyarul indul, a Home Assistant nyelvétől függetlenül: a beállítás, az entitások neve, a naptár és a kártyák is. Az angol a beállítás első lépésében vagy később az integráció beállításaiban választható.
 
 ## Kártyák
 
@@ -89,6 +95,7 @@ actions:
 
 ## Hibaelhárítás
 
+- **Nem látszik az ikon:** a HACS listájában letöltés előtt általános kép áll a helyén. A letöltés és a Home Assistant újraindítása után jelenik meg.
 - **Tanúsítványhiba a beállításkor:** az ellenőrzés az első lépésben kikapcsolható. Ilyenkor a kapcsolat hitelessége nem garantált.
 - **Nem jelenik meg a kártya frissítés után:** töltsd újra az oldalt, a mobilalkalmazásban pedig ürítsd a felület gyorsítótárát.
 - Hibajelentéshez csatold az integráció letölthető diagnosztikáját, ebben a címed nem szerepel.

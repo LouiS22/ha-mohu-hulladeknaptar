@@ -1,5 +1,8 @@
 """Beállítás a felületről."""
 
+import json
+from pathlib import Path
+
 import aiohttp
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
@@ -95,3 +98,53 @@ async def test_options_language_and_types(hass, server, entry):
     assert main.attributes["friendly_name"].endswith("Next collection")
     assert main.attributes["types"] == ["Mixed waste"]
     assert main.attributes["available_types"] == ["communal"]
+
+
+def _translations():
+    folder = Path(__file__).parents[1] / "custom_components" / DOMAIN / "translations"
+    return [json.loads((folder / f"{name}.json").read_text("utf-8")) for name in ("hu", "en")]
+
+
+def test_hungarian_whatever_the_system_language():
+    hungarian, english = _translations()
+    assert hungarian == english
+    assert english["config"]["step"]["district"]["title"] == "Kerület"
+    assert english["config"]["step"]["district_en"]["title"] == "District"
+
+
+async def test_flow_starts_hungarian_and_switches_to_english(hass, server):
+    hass.config.language = "en"
+    texts = _translations()[1]["config"]
+    server.rows = [row(dt_util.now().date(), "Kommunális")]
+    flow = await _start(hass)
+    assert flow["step_id"] == "user"
+    server.error = aiohttp.ClientError("x")
+    flow = await _step(hass, flow, language="en", verify_ssl=True)
+    assert (flow["step_id"], flow["errors"]) == ("user_en", {"base": "cannot_connect_en"})
+    assert flow["errors"]["base"] in texts["error"]
+    server.error = None
+    flow = await _step(hass, flow, language="en", verify_ssl=True)
+    for step, data in (
+        ("district_en", {"district": "1011"}),
+        ("street_en", {"street": "Minta---utca"}),
+        ("house_en", {"house_number": "10"}),
+        ("types_en", {"types": ["communal"]}),
+    ):
+        assert flow["step_id"] == step
+        assert step in texts["step"]
+        flow = await _step(hass, flow, **data)
+    await hass.async_block_till_done()
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    options = await hass.config_entries.options.async_init(flow["result"].entry_id)
+    assert options["step_id"] == "init_en"
+
+
+async def test_default_entity_names_are_hungarian(hass, server, entry):
+    hass.config.language = "en"
+    server.rows = [row(dt_util.now().date(), "Kommunális")]
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    state = hass.states.get("sensor.1011_budapest_minta_utca_10_kovetkezo_szallitas")
+    assert state.name.endswith("Következő szállítás")
+    options = await hass.config_entries.options.async_init(entry.entry_id)
+    assert options["step_id"] == "init"

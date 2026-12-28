@@ -2,6 +2,11 @@
 
 Verziószámozás: új funkciónál és törlésnél a második, javításnál a harmadik szám nő.
 
+## 0.1.1
+
+- A beállító ablakok és a hibajelzések is magyarul indulnak, akkor is, ha a Home Assistant nyelve más. Az angol az első lépésben választható.
+- Az ikon a leírásban is látszik.
+
 ## 0.1.0
 
 - Budapesti cím felvétele a felületről (kerület, közterület, házszám).

@@ -35,6 +35,7 @@ from .const import (
     STALE_AFTER,
     UPDATE_INTERVAL,
     WASTE_TYPES,
+    translation_key,
 )
 from .sources import SOURCES, AddressNotFound, Schedule, Source, SourceError
 
@@ -177,7 +178,7 @@ class MohuCoordinator(DataUpdateCoordinator[MohuData]):
             self._issue_id(key),
             is_fixable=False,
             severity=ir.IssueSeverity.WARNING,
-            translation_key=key,
+            translation_key=translation_key(self.language, key),
             translation_placeholders={"address": self.config_entry.title},
         )
 
