@@ -1,5 +1,6 @@
 """Beállítás a felületről."""
 
+from datetime import timedelta
 import json
 from pathlib import Path
 
@@ -7,9 +8,11 @@ import aiohttp
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
 
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
 from custom_components.mohu_hulladeknaptar.const import DOMAIN
 
-from .conftest import days, row
+from .conftest import ADDRESS, OPTIONS, days, row
 
 
 async def _start(hass):
@@ -148,3 +151,100 @@ async def test_default_entity_names_are_hungarian(hass, server, entry):
     assert state.name.endswith("Következő szállítás")
     options = await hass.config_entries.options.async_init(entry.entry_id)
     assert options["step_id"] == "init"
+
+
+async def test_unexpected_response(hass, server):
+    flow = await _start(hass)
+    server.garbage = "<html>karbantartás</html>"
+    flow = await _step(hass, flow, language="hu", verify_ssl=True)
+    assert flow["errors"] == {"base": "unexpected_response"}
+    server.garbage = None
+    flow = await _step(hass, flow, language="hu", verify_ssl=True)
+    server.garbage = "nem json"
+    flow = await _step(hass, flow, district="1011")
+    assert flow["errors"] == {"base": "unexpected_response"}
+
+
+async def test_options_need_a_type_and_work_without_data(hass, server, entry):
+    options = hass.config_entries.options
+    values = {"language": "hu", "reminder_start": "17:00:00", "reminder_end": "07:00:00"}
+    # a cím még nem töltődött be: a fajták nem kérdezhetők, a kizárások megmaradnak
+    hass.config_entries.async_update_entry(entry, options={**OPTIONS, "excluded_types": ["green"]})
+    flow = await options.async_init(entry.entry_id)
+    assert "types" not in flow["data_schema"].schema
+    await options.async_configure(flow["flow_id"], values)
+    await hass.async_block_till_done()
+    assert entry.options["excluded_types"] == ["green"]
+
+    server.rows = [row(dt_util.now().date(), "Kommunális", "Szelektív")]
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    flow = await options.async_init(entry.entry_id)
+    flow = await options.async_configure(flow["flow_id"], {**values, "types": []})
+    assert flow["errors"] == {"types": "no_types"}
+    await options.async_configure(flow["flow_id"], {**values, "types": ["communal"]})
+    await hass.async_block_till_done()
+    assert entry.options["excluded_types"] == ["green", "selective"]
+
+
+async def _reconfigure(hass, entry, house, types=None, suffix=""):
+    flow = await entry.start_reconfigure_flow(hass)
+    assert flow["step_id"] == f"reconfigure{suffix}"
+    assert flow["description_placeholders"] == {"address": entry.title}
+    flow = await _step(hass, flow, verify_ssl=False)
+    flow = await _step(hass, flow, district="1152")
+    flow = await _step(hass, flow, street="Minta---utca")
+    flow = await _step(hass, flow, house_number=house)
+    if types is None:
+        return flow
+    assert flow["step_id"] == f"types{suffix}"
+    flow = await _step(hass, flow, types=types)
+    await hass.async_block_till_done()
+    return flow
+
+
+async def test_reconfigure_leaves_nothing_of_the_old_address(hass, server, entry):
+    today = dt_util.now().date()
+    old, new = days(today, 1, 2)
+    hass.config_entries.async_update_entry(entry, options={**OPTIONS, "excluded_types": ["bio"]})
+    server.rows = [row(today - timedelta(days=1), "Szelektív"), row(old, "Szelektív")]
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    base = "1011_budapest_minta_utca_10_"
+    await hass.services.async_call("switch", "turn_on", {"entity_id": f"switch.{base}kiteve"}, blocking=True)
+
+    server.rows = [row(new, "Kommunális", "Zöld")]
+    flow = await _reconfigure(hass, entry, "12/A", ["communal"])
+    assert flow["reason"] == "reconfigure_successful"
+    assert flow["reason"] in _translations()[0]["config"]["abort"]
+    assert entry.title == "1152 Budapest, Minta utca 12/A"
+    assert entry.unique_id == "mohu_budapest|1152|Minta---utca|12/A"
+    assert entry.data["verify_ssl"] is False
+    assert entry.options["excluded_types"] == ["bio", "green"]
+    main = hass.states.get(f"sensor.{base}kovetkezo_szallitas")
+    assert main.attributes["address"] == "1152 Budapest, Minta utca 12/A"
+    assert main.attributes["pickups"] == [{"date": new.isoformat(), "types": ["communal"]}]
+    assert main.attributes["marked_dates"] == []
+    assert not hass.states.get(f"sensor.{base}szelektiv_hulladek")
+    assert len(hass.config_entries.async_entries(DOMAIN)) == 1
+
+
+async def test_reconfigure_same_and_taken_address(hass, server, entry):
+    server.rows = [row(dt_util.now().date(), "Kommunális")]
+    hass.config_entries.async_update_entry(entry, options={**OPTIONS, "language": "en"})
+    await _reconfigure(hass, entry, "10", ["communal"], "_en")
+    flow = await _reconfigure(hass, entry, "10", ["communal"], "_en")
+    assert flow["reason"] == "reconfigure_successful_en"
+
+    other = MockConfigEntry(domain=DOMAIN, title="x", data=ADDRESS, options=OPTIONS,
+                            unique_id="mohu_budapest|1152|Minta---utca|12/A")
+    other.add_to_hass(hass)
+    flow = await _reconfigure(hass, entry, "12/A", suffix="_en")
+    assert flow["reason"] == "already_configured_en"
+
+
+async def test_reconfigure_connection_error(hass, server, entry):
+    flow = await entry.start_reconfigure_flow(hass)
+    server.error = aiohttp.ClientError("x")
+    flow = await _step(hass, flow, verify_ssl=True)
+    assert (flow["step_id"], flow["errors"]) == ("reconfigure", {"base": "cannot_connect"})

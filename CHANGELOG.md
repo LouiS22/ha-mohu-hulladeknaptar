@@ -2,6 +2,14 @@
 
 Verziószámozás: új funkciónál és törlésnél a második, javításnál a harmadik szám nő. A kiadás magától elkészül, amint a `manifest.json` új verziószáma a main ágra kerül, a leírása pedig az itteni szakasz.
 
+## 0.2.0
+
+- A felvett cím az integráció menüjében, az Újrakonfigurálás ponttal módosítható. A régi cím napjai nem maradnak meg.
+- Az emlékeztető másodpercre pontosan indul és áll le.
+- A „Ki kell tenni” érzékelőnek van ikonja, eddig hiányzott.
+- Az ikonok külön `icons.json` fájlból jönnek, ahogy a Home Assistant ajánlja.
+- A leírásban szerepel a cím módosítása és az eltávolítás.
+
 ## 0.1.3
 
 - A kommunális kuka sötétzöld lett.

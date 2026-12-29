@@ -52,6 +52,7 @@ class Server:
         self.houses = HOUSES
         self.calls: list[tuple[str, dict]] = []
         self.error: Exception | None = None
+        self.garbage: str | None = None
         mock.get(re.compile(re.escape(URL)), side_effect=self.answer)
         mock.post(re.compile(re.escape(URL)), side_effect=self.answer)
 
@@ -63,7 +64,9 @@ class Server:
         if self.error:
             raise self.error
         self.calls.append((method, data))
-        if method.lower() == "get":
+        if self.garbage is not None:
+            body = self.garbage
+        elif method.lower() == "get":
             body = PAGE
         elif "district" in data:
             body = json.dumps({".publicPlaces": STREETS})

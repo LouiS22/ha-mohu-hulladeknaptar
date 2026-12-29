@@ -9,6 +9,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.config_entries import (
+    SOURCE_RECONFIGURE,
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
@@ -43,7 +44,7 @@ from .const import (
     text,
     translation_key,
 )
-from .coordinator import open_source, sort_types
+from .coordinator import address_key, open_source, sort_types
 from .sources import (
     AddressNotFound,
     Choice,
@@ -147,6 +148,33 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Meglévő bejegyzés címének módosítása."""
+        entry = self._get_reconfigure_entry()
+        self._language = entry.options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            self._data[CONF_VERIFY_SSL] = user_input[CONF_VERIFY_SSL]
+            if districts := await self._ask(lambda s: s.districts(), errors):
+                self._districts = districts
+                return await self.async_step_district()
+        else:
+            self._data = dict(entry.data)
+        return self.async_show_form(
+            step_id=self._key("reconfigure"),
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_VERIFY_SSL, default=self._data[CONF_VERIFY_SSL]
+                    ): BooleanSelector()
+                }
+            ),
+            errors=errors,
+            description_placeholders={"address": entry.title},
+        )
+
     async def async_step_district(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -190,14 +218,13 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             address = {**self._data, CONF_HOUSE: user_input[CONF_HOUSE]}
-            await self.async_set_unique_id(
-                "|".join(
-                    address[key] for key in (CONF_SOURCE, CONF_DISTRICT, CONF_STREET, CONF_HOUSE)
-                )
-            )
-            self._abort_if_unique_id_configured(
-                error=self._key("already_configured")
-            )
+            await self.async_set_unique_id(address_key(address))
+            # Újrakonfigurálásnál a saját cím maradhat, másik bejegyzésé nem lehet.
+            if not (
+                self.source == SOURCE_RECONFIGURE
+                and self._get_reconfigure_entry().unique_id == self.unique_id
+            ):
+                self._abort_if_unique_id_configured(error=self._key("already_configured"))
             if schedule := await self._ask(lambda s: s.schedule(address), errors):
                 self._data = address
                 self._types = sort_types({k for kinds in schedule.values() for k in kinds})
@@ -220,8 +247,13 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """A címen elérhető hulladékfajták kiválasztása."""
         errors: dict[str, str] = {}
+        excluded: list[str] = []
+        if self.source == SOURCE_RECONFIGURE:
+            excluded = self._get_reconfigure_entry().options.get(CONF_EXCLUDED, [])
         if user_input is not None:
             if wanted := user_input[CONF_TYPES]:
+                if self.source == SOURCE_RECONFIGURE:
+                    return self._finish_reconfigure(wanted, excluded)
                 return self.async_create_entry(
                     title=self._title,
                     data=self._data,
@@ -237,17 +269,34 @@ class MohuConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id=self._key("types"),
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_TYPES, default=self._types): _type_selector(
-                        self._types, self._language
-                    )
+                    vol.Required(
+                        CONF_TYPES, default=[k for k in self._types if k not in excluded]
+                    ): _type_selector(self._types, self._language)
                 }
             ),
             errors=errors,
             description_placeholders={"address": self._title},
         )
 
+    def _finish_reconfigure(self, wanted: list[str], excluded: list[str]) -> ConfigFlowResult:
+        entry = self._get_reconfigure_entry()
+        # Az új címen most nem elérhető fajtákra vonatkozó korábbi döntés megmarad.
+        kept = [k for k in excluded if k not in self._types]
+        return self.async_update_reload_and_abort(
+            entry,
+            unique_id=self.unique_id,
+            title=self._title,
+            data=self._data,
+            options={
+                **entry.options,
+                CONF_EXCLUDED: [*kept, *(k for k in self._types if k not in wanted)],
+            },
+            reason=self._key("reconfigure_successful"),
+        )
+
     # Az angol szövegű lépések ugyanazt teszik.
     async_step_user_en = async_step_user
+    async_step_reconfigure_en = async_step_reconfigure
     async_step_district_en = async_step_district
     async_step_street_en = async_step_street
     async_step_house_en = async_step_house
@@ -283,7 +332,10 @@ class MohuOptionsFlow(OptionsFlowWithReload):
                 if wanted is None:
                     new_excluded = excluded
                 else:
-                    new_excluded = [k for k in types if k not in wanted]
+                    new_excluded = [
+                        *(k for k in excluded if k not in types),
+                        *(k for k in types if k not in wanted),
+                    ]
                 return self.async_create_entry(
                     data={**options, **user_input, CONF_EXCLUDED: new_excluded}
                 )

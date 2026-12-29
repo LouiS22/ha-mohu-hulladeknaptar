@@ -25,6 +25,7 @@ class MohuEntity(CoordinatorEntity[MohuCoordinator]):
         entry = coordinator.config_entry
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_name = text(coordinator.language, key)
+        self._attr_translation_key = key  # az ikonhoz, lásd icons.json
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,

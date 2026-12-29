@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import time
 from pathlib import Path
 
 from homeassistant.components.frontend import add_extra_js_url
@@ -13,7 +14,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import DOMAIN
+from .const import DOMAIN, WASTE_TYPES
 from .coordinator import MohuConfigEntry, MohuCoordinator
 from .entity import type_unique_id
 
@@ -42,7 +43,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: MohuConfigEntry) -> bool
     entry.runtime_data = coordinator
 
     registry = er.async_get(hass)
-    for kind in coordinator.excluded:
+    # A kikapcsolt, illetve címváltás után a már nem elérhető fajták szenzorai nem maradnak meg.
+    for kind in set(WASTE_TYPES) - set(coordinator.types):
         if entity_id := registry.async_get_entity_id(
             Platform.SENSOR, DOMAIN, type_unique_id(entry, kind)
         ):
@@ -52,14 +54,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: MohuConfigEntry) -> bool
     # A fő szenzor hivatkozik a kapcsolóra, ami csak most került a nyilvántartásba.
     coordinator.async_update_listeners()
 
-    for hour, minute, second in {
-        (0, 0, 1),
-        (coordinator.reminder_start.hour, coordinator.reminder_start.minute, 0),
-        (coordinator.reminder_end.hour, coordinator.reminder_end.minute, 0),
-    }:
+    for moment in {time(0, 0, 1), coordinator.reminder_start, coordinator.reminder_end}:
         entry.async_on_unload(
             async_track_time_change(
-                hass, coordinator.async_clock_tick, hour=hour, minute=minute, second=second
+                hass,
+                coordinator.async_clock_tick,
+                hour=moment.hour,
+                minute=moment.minute,
+                second=moment.second,
             )
         )
     return True

@@ -36,14 +36,6 @@ OTHER: Final = "other"
 # A megjelenítés sorrendje is ez.
 WASTE_TYPES: Final = [COMMUNAL, SELECTIVE, GREEN, BIO, OTHER]
 
-TYPE_ICONS: Final = {
-    COMMUNAL: "mdi:trash-can",
-    SELECTIVE: "mdi:recycle",
-    GREEN: "mdi:leaf",
-    BIO: "mdi:food-apple",
-    OTHER: "mdi:dump-truck",
-}
-
 TEXTS: Final[dict[str, dict[str, str]]] = {
     "hu": {
         COMMUNAL: "Kommunális hulladék",

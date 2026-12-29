@@ -11,6 +11,8 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .coordinator import MohuConfigEntry, MohuCoordinator
 from .entity import MohuEntity
 
+PARALLEL_UPDATES = 1
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -23,8 +25,6 @@ async def async_setup_entry(
 
 class OutSwitch(MohuEntity, SwitchEntity):
     """A soron következő szállításra vonatkozik, utána magától kikapcsol."""
-
-    _attr_icon = "mdi:check-circle"
 
     def __init__(self, coordinator: MohuCoordinator) -> None:
         """Azonosító beállítása."""

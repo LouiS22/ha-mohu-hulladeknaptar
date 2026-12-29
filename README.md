@@ -16,6 +16,11 @@ A MOHU országos naptára ([mohu.hu/hu/hulladeknaptar](https://mohu.hu/hu/hullad
 
 ## Telepítés
 
+[![Megnyitás a HACS-ban](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=ha-mohu-hulladeknaptar&category=integration)
+[![Integráció hozzáadása](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mohu_hulladeknaptar)
+
+Az első gomb a HACS-ban nyitja meg a tárolót, a második letöltés és újraindítás után a cím felvételét indítja. Kézzel:
+
 1. HACS → jobb felső menü → **Egyéni tárolók** → `https://github.com/LouiS22/ha-mohu-hulladeknaptar`, típus: **Integráció**.
 2. Töltsd le a „MOHU Hulladéknaptár” integrációt, és indítsd újra a Home Assistantot.
 3. **Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → MOHU Hulladéknaptár**.
@@ -24,6 +29,10 @@ A MOHU országos naptára ([mohu.hu/hu/hulladeknaptar](https://mohu.hu/hu/hullad
 HACS nélkül: másold a `custom_components/mohu_hulladeknaptar` mappát a Home Assistant `config/custom_components` mappájába, majd indítsd újra.
 
 Legalább Home Assistant 2026.3 kell hozzá. Több cím is felvehető, mindegyik külön eszköz lesz, és mindig csak a saját szállításait mutatja.
+
+## Cím módosítása
+
+**Beállítások → Eszközök és szolgáltatások → MOHU Hulladéknaptár**, a fogaskerék melletti ⋮ menüben **Újrakonfigurálás**. Az entitások azonosítója, a nyelv és az emlékeztető ideje változatlan marad, így az automatizmusokat és a kártyákat nem kell átírni.
 
 ## Entitások
 
@@ -94,6 +103,12 @@ actions:
       title: Ki kell tenni a kukát
       message: "{{ state_attr('binary_sensor.CIM_ki_kell_tenni', 'types') | join(', ') }}"
 ```
+
+## Eltávolítás
+
+1. **Beállítások → Eszközök és szolgáltatások → MOHU Hulladéknaptár**, a fogaskerék melletti ⋮ menüben **Törlés**. Ezzel a cím mentett naptára is törlődik.
+2. Vedd le az irányítópultról a MOHU-kártyákat.
+3. A HACS-ban távolítsd el az integrációt, majd indítsd újra a Home Assistantot.
 
 ## Hibaelhárítás
 

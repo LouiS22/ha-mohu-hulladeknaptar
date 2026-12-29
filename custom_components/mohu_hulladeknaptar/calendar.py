@@ -13,6 +13,8 @@ from .const import text
 from .coordinator import MohuConfigEntry, MohuCoordinator
 from .entity import MohuEntity
 
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -25,8 +27,6 @@ async def async_setup_entry(
 
 class WasteCalendar(MohuEntity, CalendarEntity):
     """Fajtánként egy egész napos esemény minden szállítási napon."""
-
-    _attr_icon = "mdi:calendar-month"
 
     def __init__(self, coordinator: MohuCoordinator) -> None:
         """Azonosító beállítása."""

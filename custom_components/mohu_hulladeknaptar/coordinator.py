@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
@@ -20,11 +20,14 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_DISTRICT,
     CONF_EXCLUDED,
+    CONF_HOUSE,
     CONF_LANGUAGE,
     CONF_REMINDER_END,
     CONF_REMINDER_START,
     CONF_SOURCE,
+    CONF_STREET,
     CONF_VERIFY_SSL,
     DEFAULT_LANGUAGE,
     DEFAULT_REMINDER_END,
@@ -61,6 +64,11 @@ async def open_source(
         session.detach()
 
 
+def address_key(data: Mapping[str, Any]) -> str:
+    """A címet egyértelműen azonosító szöveg."""
+    return "|".join(data[key] for key in (CONF_SOURCE, CONF_DISTRICT, CONF_STREET, CONF_HOUSE))
+
+
 def sort_types(types: set[str] | list[str]) -> list[str]:
     """A hulladékfajták a megjelenítés sorrendjében."""
     return [kind for kind in WASTE_TYPES if kind in types]
@@ -90,6 +98,7 @@ class MohuCoordinator(DataUpdateCoordinator[MohuData]):
             update_interval=UPDATE_INTERVAL,
         )
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
+        self._address = address_key(entry.data)
         self._cache = MohuData()
         self._failing = False
         self.marked: set[date] = set()
@@ -107,6 +116,9 @@ class MohuCoordinator(DataUpdateCoordinator[MohuData]):
         """A mentett naptár betöltése."""
         if not (saved := await self._store.async_load()):
             return
+        # Címváltás után a régi cím napjai nem jelenhetnek meg.
+        if saved.get("address", self._address) != self._address:
+            return
         self._cache = MohuData(
             pickups={
                 date.fromisoformat(day): set(kinds)
@@ -116,6 +128,8 @@ class MohuCoordinator(DataUpdateCoordinator[MohuData]):
             last_success=dt_util.parse_datetime(saved["last_success"] or ""),
         )
         self.marked = {date.fromisoformat(day) for day in saved["marked"]}
+        if "address" not in saved:  # 0.2.0 előtti mentés
+            await self._async_save()
 
     async def async_remove_saved(self) -> None:
         """A mentett naptár törlése a cím eltávolításakor."""
@@ -190,6 +204,7 @@ class MohuCoordinator(DataUpdateCoordinator[MohuData]):
         success = self._cache.last_success
         await self._store.async_save(
             {
+                "address": self._address,
                 "pickups": {
                     day.isoformat(): sort_types(kinds)
                     for day, kinds in self._cache.pickups.items()

@@ -12,9 +12,11 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, TYPE_ICONS, text
+from .const import DOMAIN, text
 from .coordinator import MohuConfigEntry, MohuCoordinator
 from .entity import MohuEntity, type_unique_id
+
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
@@ -42,7 +44,6 @@ class NextPickupSensor(MohuEntity, SensorEntity):
     """A legközelebbi szállítás napja. A kártyák ebből az entitásból dolgoznak."""
 
     _attr_device_class = SensorDeviceClass.DATE
-    _attr_icon = "mdi:calendar-clock"
     _unrecorded_attributes = frozenset(
         {
             "integration",
@@ -104,7 +105,6 @@ class TypeSensor(MohuEntity, SensorEntity):
         super().__init__(coordinator, kind)
         self._kind = kind
         self._attr_unique_id = type_unique_id(coordinator.config_entry, kind)
-        self._attr_icon = TYPE_ICONS[kind]
 
     @property
     def native_value(self) -> date | None:

@@ -166,3 +166,42 @@ async def test_remove_deletes_saved(hass, server, entry, hass_storage):
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert f"{DOMAIN}.{entry.entry_id}" not in hass_storage
+
+
+async def test_reminder_with_seconds(hass, server, entry, freezer):
+    freezer.move_to(datetime(2027, 1, 3, 12, tzinfo=TZ))
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "reminder_start": "18:00:30"})
+    server.rows = [row(MON, "Kommunális")]
+    assert await _setup(hass, entry)
+    await _at(hass, freezer, 2027, 1, 3, 18, 0, 0)
+    assert hass.states.get(f"binary_sensor.{P}ki_kell_tenni").state == "off"
+    await _at(hass, freezer, 2027, 1, 3, 18, 0, 30)
+    assert hass.states.get(f"binary_sensor.{P}ki_kell_tenni").state == "on"
+    await hass.services.async_call("switch", "turn_on", {"entity_id": f"switch.{P}kiteve"}, blocking=True)
+    await hass.services.async_call("switch", "turn_off", {"entity_id": f"switch.{P}kiteve"}, blocking=True)
+    assert hass.states.get(f"binary_sensor.{P}ki_kell_tenni").state == "on"
+
+
+async def test_saved_calendar_of_older_version_is_kept(hass, server, entry, freezer, hass_storage):
+    freezer.move_to(datetime(2027, 1, 3, 12, tzinfo=TZ))
+    key = f"{DOMAIN}.{entry.entry_id}"
+    hass_storage[key] = {"version": 1, "key": key, "data": {
+        "pickups": {"2027-01-04": ["communal"]}, "types": ["communal"],
+        "last_success": "2027-01-03T08:00:00+00:00", "marked": ["2027-01-04"]}}
+    server.error = aiohttp.ClientError("x")
+    assert await _setup(hass, entry)
+    assert hass.states.get(f"switch.{P}kiteve").state == "on"
+    assert hass_storage[key]["data"]["address"] == "mohu_budapest|1011|Minta---utca|10"
+
+
+async def test_every_icon_is_defined(hass, server, entry):
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.helpers.icon import async_get_icons
+    from homeassistant.util import dt as dt_util
+
+    server.rows = [row(dt_util.now().date(), "Kommunális", "Szelektív", "Zöld", "Konyhai", "Lom")]
+    assert await _setup(hass, entry)
+    icons = (await async_get_icons(hass, "entity", {DOMAIN}))[DOMAIN]
+    for item in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id):
+        if item.translation_key != "last_success":
+            assert icons[item.domain][item.translation_key]["default"].startswith("mdi:")

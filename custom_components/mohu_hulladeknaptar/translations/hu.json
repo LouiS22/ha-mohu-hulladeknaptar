@@ -77,6 +77,26 @@
         "data": {
           "types": "Types to show"
         }
+      },
+      "reconfigure": {
+        "title": "Cím módosítása",
+        "description": "A mostani cím: {address}\n\nA következő lépésekben kiválaszthatod az új címet. A nyelv és az emlékeztető beállítása megmarad.",
+        "data": {
+          "verify_ssl": "Tanúsítvány ellenőrzése"
+        },
+        "data_description": {
+          "verify_ssl": "Csak akkor kapcsold ki, ha a kapcsolódás tanúsítványhibával leáll."
+        }
+      },
+      "reconfigure_en": {
+        "title": "Change address",
+        "description": "Current address: {address}\n\nPick the new address in the next steps. The language and reminder settings are kept.",
+        "data": {
+          "verify_ssl": "Verify certificate"
+        },
+        "data_description": {
+          "verify_ssl": "Turn this off only if connecting fails with a certificate error."
+        }
       }
     },
     "error": {
@@ -93,7 +113,9 @@
     },
     "abort": {
       "already_configured": "Ez a cím már fel van véve.",
-      "already_configured_en": "This address has already been added."
+      "already_configured_en": "This address has already been added.",
+      "reconfigure_successful": "A cím módosítása sikerült.",
+      "reconfigure_successful_en": "The address has been changed."
     }
   },
   "options": {
@@ -141,7 +163,7 @@
   "issues": {
     "address_not_found": {
       "title": "A cím nem található a MOHU naptárában",
-      "description": "A MOHU naptára már nem ismeri ezt a címet: {address}. Töröld, és vedd fel újra az integrációban."
+      "description": "A MOHU naptára már nem ismeri ezt a címet: {address}. Az integráció menüjében az Újrakonfigurálás ponttal válaszd ki újra."
     },
     "source_unavailable": {
       "title": "Napok óta nem frissül a hulladéknaptár",
@@ -149,7 +171,7 @@
     },
     "address_not_found_en": {
       "title": "Address not found in the MOHU calendar",
-      "description": "The MOHU calendar no longer has this address: {address}. Remove it and add it again in the integration."
+      "description": "The MOHU calendar no longer has this address: {address}. Pick it again with Reconfigure in the integration's menu."
     },
     "source_unavailable_en": {
       "title": "The waste calendar has not updated for days",

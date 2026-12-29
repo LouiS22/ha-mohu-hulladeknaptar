@@ -12,6 +12,8 @@ from .const import text
 from .coordinator import MohuConfigEntry, MohuCoordinator
 from .entity import MohuEntity
 
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -24,8 +26,6 @@ async def async_setup_entry(
 
 class DueSensor(MohuEntity, BinarySensorEntity):
     """Bekapcsolt a szállítás előtti estétől, amíg ki nem tették a kukát."""
-
-    _attr_icon = "mdi:trash-can-clock"
 
     def __init__(self, coordinator: MohuCoordinator) -> None:
         """Azonosító beállítása."""

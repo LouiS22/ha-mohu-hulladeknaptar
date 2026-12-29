@@ -1,0 +1,39 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "due": {
+        "default": "mdi:delete-clock"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "default": "mdi:calendar-month"
+      }
+    },
+    "sensor": {
+      "bio": {
+        "default": "mdi:food-apple"
+      },
+      "communal": {
+        "default": "mdi:trash-can"
+      },
+      "green": {
+        "default": "mdi:leaf"
+      },
+      "next": {
+        "default": "mdi:calendar-clock"
+      },
+      "other": {
+        "default": "mdi:dump-truck"
+      },
+      "selective": {
+        "default": "mdi:recycle"
+      }
+    },
+    "switch": {
+      "out": {
+        "default": "mdi:check-circle"
+      }
+    }
+  }
+}
