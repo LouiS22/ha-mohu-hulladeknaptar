@@ -2,6 +2,10 @@
 
 Verziószámozás: új funkciónál és törlésnél a második, javításnál a harmadik szám nő.
 
+## 0.1.3
+
+- A kommunális kuka sötétzöld lett.
+
 ## 0.1.2
 
 - A kártyaválasztó az „Entitás szerint” fülön is felajánlja a kártyákat, ha az integráció valamelyik entitását választod.
