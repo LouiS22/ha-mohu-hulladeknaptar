@@ -1,6 +1,6 @@
 # Változások
 
-Verziószámozás: új funkciónál és törlésnél a második, javításnál a harmadik szám nő.
+Verziószámozás: új funkciónál és törlésnél a második, javításnál a harmadik szám nő. A kiadás magától elkészül, amint a `manifest.json` új verziószáma a main ágra kerül, a leírása pedig az itteni szakasz.
 
 ## 0.1.3
 

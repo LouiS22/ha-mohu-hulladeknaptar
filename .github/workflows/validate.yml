@@ -1,7 +1,12 @@
-name: Ellenőrzés
+name: Ellenőrzés és kiadás
+
+# Minden feltöltést ellenőriz. Ha a main ágon a manifest.json verziószáma még nem
+# jelent meg kiadásként, és az ellenőrzések sikeresek, elkészíti a kiadást.
+# A leírás a CHANGELOG.md azonos című szakaszából származik.
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -15,8 +20,43 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+
   hassfest:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: home-assistant/actions/hassfest@master
+
+  release:
+    name: kiadás
+    needs: [hacs, hassfest]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiadás készítése
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version custom_components/mohu_hulladeknaptar/manifest.json)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Hibás verziószám a manifest.json fájlban: $version"
+            exit 1
+          fi
+          published=$(gh api "repos/$GH_REPO/releases" --paginate --jq '.[].tag_name')
+          if grep -Fxq "v$version" <<< "$published"; then
+            echo "A v$version már megjelent, nincs teendő."
+            exit 0
+          fi
+          awk -v title="## $version" '$0 == title {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::A CHANGELOG.md fájlban nincs szakasz ehhez: $version"
+            exit 1
+          fi
+          gh release create "v$version" --target "$GITHUB_SHA" --title "$version" --notes-file notes.md
