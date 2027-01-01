@@ -177,5 +177,13 @@
       "title": "The waste calendar has not updated for days",
       "description": "The calendar of this address could not be fetched for more than three days: {address}. The last saved collection days are shown, and they may have changed since."
     }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Nem sikerült lekérdezni a naptárt: {error}"
+    },
+    "update_failed_en": {
+      "message": "The calendar couldn't be fetched: {error}"
+    }
   }
 }

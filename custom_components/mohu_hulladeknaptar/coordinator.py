@@ -173,7 +173,11 @@ class MohuCoordinator(DataUpdateCoordinator[MohuData]):
         elif success and dt_util.utcnow() - success > STALE_AFTER:
             self._raise_issue("source_unavailable")
         if not any(day >= dt_util.now().date() for day in self._cache.pickups):
-            raise UpdateFailed(f"Nem sikerült lekérdezni a naptárt: {err!r}") from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key=translation_key(self.language, "update_failed"),
+                translation_placeholders={"error": str(err) or type(err).__name__},
+            ) from err
         if not self._failing:
             _LOGGER.warning(
                 "Nem sikerült lekérdezni a naptárt, a legutóbb mentett marad érvényben: %r",

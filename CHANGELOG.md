@@ -2,6 +2,16 @@
 
 Verziószámozás: új funkciónál és törlésnél a második, javításnál a harmadik szám nő. A kiadás magától elkészül, amint a `manifest.json` új verziószáma a main ágra kerül, a leírása pedig az itteni szakasz.
 
+## 0.2.1
+
+- A kártyák akkor is betöltődnek, ha induláskor nem érhető el a MOHU oldala.
+- Az utolsó cím törlése után a kártyák szkriptje azonnal eltűnik, nem csak a következő újraindításkor.
+- Frissítés után a böngésző biztosabban az új kártyafájlt tölti be.
+- A sikertelen lekérdezés hibaüzenete a választott nyelven jelenik meg.
+- A manifest megadja, hogyan éri el az integráció az adatokat (`connectivity`), így a Marketplace szűrőjében is megtalálható.
+- A README a Marketplace-es telepítéssel kezd, és gombbal nyitja meg a telepítést és a beállítást. A Marketplace-ben a telepítési rész nem jelenik meg.
+- A tesztek a Home Assistant hivatalos tesztcsomagjára álltak át, és minden módosításkor maguktól lefutnak.
+
 ## 0.2.0
 
 - A felvett cím az integráció menüjében, az Újrakonfigurálás ponttal módosítható. A régi cím napjai nem maradnak meg.

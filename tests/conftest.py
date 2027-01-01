@@ -57,7 +57,7 @@ class Server:
         mock.post(re.compile(re.escape(URL)), side_effect=self.answer)
 
     async def answer(self, method, url, data):
-        from pytest_homeassistant_custom_component.test_util.aiohttp import (
+        from pytest_homeassistant.test_util.aiohttp import (
             AiohttpClientMockResponse,
         )
 
@@ -77,11 +77,6 @@ class Server:
         return AiohttpClientMockResponse(method, url, text=body)
 
 
-@pytest.fixture(autouse=True)
-def _custom(enable_custom_integrations):
-    return
-
-
 @pytest.fixture
 def server(aioclient_mock):
     return Server(aioclient_mock)
@@ -94,7 +89,7 @@ async def budapest_time(hass):
 
 @pytest.fixture
 def entry(hass):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     item = MockConfigEntry(
         domain=DOMAIN,
