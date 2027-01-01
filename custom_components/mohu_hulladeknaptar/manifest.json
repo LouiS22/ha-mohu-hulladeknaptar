@@ -4,10 +4,11 @@
   "categories": ["local_services", "productivity_information.calendars_todos"],
   "codeowners": ["@LouiS22"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "dependencies": ["frontend", "http"],
   "documentation": "https://github.com/LouiS22/ha-mohu-hulladeknaptar",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/LouiS22/ha-mohu-hulladeknaptar/issues",
-  "version": "0.2.0"
+  "version": "0.2.1"
 }

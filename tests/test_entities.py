@@ -7,7 +7,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import issue_registry as ir
 import pytest
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.mohu_hulladeknaptar.const import DOMAIN
 
@@ -120,10 +120,11 @@ async def test_no_data_retries(hass, server, entry):
     server.error = aiohttp.ClientError("x")
     assert not await _setup(hass, entry)
     assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert "Nem sikerült lekérdezni a naptárt" in entry.reason
 
 
 async def test_two_addresses_stay_separate(hass, server, entry, freezer):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     from .conftest import ADDRESS, OPTIONS
 
@@ -155,6 +156,33 @@ async def test_card_and_diagnostics(hass, server, entry, freezer, hass_client):
     assert "customCards" in await answer.text()
     info = await async_get_config_entry_diagnostics(hass, entry)
     assert "Minta" not in str(info)
+
+
+def _scripts(hass):
+    """A kártyák betöltött szkriptjei az új és a régi böngészőknek."""
+    from homeassistant.components.frontend import (
+        DATA_EXTRA_JS_URL_ES5,
+        DATA_EXTRA_MODULE_URL,
+    )
+
+    return [
+        url
+        for key in (DATA_EXTRA_MODULE_URL, DATA_EXTRA_JS_URL_ES5)
+        for url in hass.data[key].urls
+        if DOMAIN in url
+    ]
+
+
+async def test_cards_follow_the_entry(hass, server, entry, freezer):
+    """A kártyák szkriptje a címmel együtt jön és megy."""
+    freezer.move_to(datetime(2027, 1, 3, 12, tzinfo=TZ))
+    server.rows = [row(MON, "Kommunális")]
+    assert await _setup(hass, entry)
+    assert len(_scripts(hass)) == 2
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert len(_scripts(hass)) == 2
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert _scripts(hass) == []
 
 
 async def test_remove_deletes_saved(hass, server, entry, hass_storage):

@@ -16,19 +16,40 @@ A MOHU országos naptára ([mohu.hu/hu/hulladeknaptar](https://mohu.hu/hu/hullad
 
 ## Telepítés
 
-[![Megnyitás a HACS-ban](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=ha-mohu-hulladeknaptar&category=integration)
-[![Integráció hozzáadása](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mohu_hulladeknaptar)
+Legalább Home Assistant 2026.3 kell hozzá.
 
-Az első gomb a HACS-ban nyitja meg a tárolót, a második letöltés és újraindítás után a cím felvételét indítja. Kézzel:
+<!-- ha-marketplace:exclude-start -->
+### Marketplace-ből (Home Assistant 2026.11-től)
+
+A HACS a 2026.11-es verziótól Marketplace néven a Home Assistant része.
+
+[![Megnyitás a Home Assistantban](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=ha-mohu-hulladeknaptar&category=integration)
+
+Vagy kézzel:
+
+1. **Beállítások → Marketplace → Hozzáadás hivatkozásból**: a **GitHub-hivatkozás** mezőbe illeszd be ezt a címet: `https://github.com/LouiS22/ha-mohu-hulladeknaptar`. Ha még nem kapcsoltad össze a GitHub-fiókoddal, előbb ezt kéri.
+2. Nyisd meg a listában a **MOHU Hulladéknaptár** bejegyzést, és válaszd a **Telepítés** gombot.
+3. Ha a Home Assistant újraindítást kér, indítsd újra.
+
+### HACS-szal (Home Assistant 2026.10-ig)
 
 1. HACS → jobb felső menü → **Egyéni tárolók** → `https://github.com/LouiS22/ha-mohu-hulladeknaptar`, típus: **Integráció**.
 2. Töltsd le a „MOHU Hulladéknaptár” integrációt, és indítsd újra a Home Assistantot.
-3. **Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → MOHU Hulladéknaptár**.
-4. Válaszd ki a nyelvet, a kerületet, a közterületet, a házszámot és a megjelenítendő hulladékfajtákat.
 
-HACS nélkül: másold a `custom_components/mohu_hulladeknaptar` mappát a Home Assistant `config/custom_components` mappájába, majd indítsd újra.
+### Kézzel
 
-Legalább Home Assistant 2026.3 kell hozzá. Több cím is felvehető, mindegyik külön eszköz lesz, és mindig csak a saját szállításait mutatja.
+Másold a `custom_components/mohu_hulladeknaptar` mappát a Home Assistant `config/custom_components` mappájába, majd indítsd újra.
+<!-- ha-marketplace:exclude-end -->
+
+## Cím felvétele
+
+[![Integráció hozzáadása](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mohu_hulladeknaptar)
+
+1. **Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → MOHU Hulladéknaptár**.
+2. Válaszd ki a nyelvet, a kerületet, a közterületet, a házszámot és a megjelenítendő hulladékfajtákat.
+3. **Frissítsd az oldalt**: számítógépen Ctrl+F5, telefonon zárd be teljesen, majd nyisd meg újra az alkalmazást. A kártyák ezután jelennek meg a választóban.
+
+Több cím is felvehető, mindegyik külön eszköz lesz, és mindig csak a saját szállításait mutatja.
 
 ## Cím módosítása
 
@@ -108,15 +129,32 @@ actions:
 
 1. **Beállítások → Eszközök és szolgáltatások → MOHU Hulladéknaptár**, a fogaskerék melletti ⋮ menüben **Törlés**. Ezzel a cím mentett naptára is törlődik.
 2. Vedd le az irányítópultról a MOHU-kártyákat.
-3. A HACS-ban távolítsd el az integrációt, majd indítsd újra a Home Assistantot.
+3. A Marketplace-ben (Home Assistant 2026.10-ig a HACS-ban) távolítsd el az integrációt, majd indítsd újra a Home Assistantot.
 
 ## Hibaelhárítás
 
-- **Nem látszik az ikon:** a HACS listájában letöltés előtt általános kép áll a helyén. A letöltés és a Home Assistant újraindítása után jelenik meg.
+- **Nem látszik az ikon:** a Marketplace és a HACS listájában letöltés előtt általános kép áll a helyén. A letöltés és a Home Assistant újraindítása után jelenik meg.
 - **Tanúsítványhiba a beállításkor:** az ellenőrzés az első lépésben kikapcsolható. Ilyenkor a kapcsolat hitelessége nem garantált.
 - **Nem jelenik meg a kártya frissítés után:** töltsd újra az oldalt, a mobilalkalmazásban pedig ürítsd a felület gyorsítótárát.
 - Hibajelentéshez csatold az integráció letölthető diagnosztikáját, ebben a címed nem szerepel.
 
+## Változások
+
+A változatok leírása a [CHANGELOG.md](CHANGELOG.md) fájlban olvasható.
+
+## Tesztek
+
+Python 3.14 kell hozzájuk.
+
+```
+pip install pytest-homeassistant home-assistant-frontend
+python -m pytest
+```
+
 ## Köszönet
 
 A MOHU Budapest címkeresőjének lekérdezési módját a [hacs_waste_collection_schedule](https://github.com/mampfes/hacs_waste_collection_schedule) és az [fkf-garbage-collection](https://github.com/amaximus/fkf-garbage-collection) projekt tette ismertté. A kártyák ikonjai: [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0).
+
+## Licenc
+
+[MIT](LICENSE)

@@ -8,15 +8,17 @@ Home Assistant integration that shows the waste collection days of one address a
 
 > Unofficial project, not affiliated with MOHU.
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=ha-mohu-hulladeknaptar&category=integration)
+[![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=ha-mohu-hulladeknaptar&category=integration)
 
 **Coverage:** Budapest addresses for now. Data comes from the MOHU Budapest address search ([mohubudapest.hu/hulladeknaptar](https://mohubudapest.hu/hulladeknaptar)), which covers the current week and the next four. The national calendar at mohu.hu is not connected yet.
 
-**Install:** use the button, or in HACS add `https://github.com/LouiS22/ha-mohu-hulladeknaptar` as a custom repository of type Integration, download it, restart Home Assistant, then add the *MOHU Hulladéknaptár* integration. Requires Home Assistant 2026.3 or later.
+**Install:** use the button, or enter `https://github.com/LouiS22/ha-mohu-hulladeknaptar` in *Settings → Marketplace → Add from link* and install it. On Home Assistant 2026.10 or older, add the same address to HACS as a custom repository of type Integration, download it and restart Home Assistant. Then add the *MOHU Hulladéknaptár* integration and reload the page. Requires Home Assistant 2026.3 or later.
+
+[![Add the integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mohu_hulladeknaptar)
 
 **Change address:** open the ⋮ menu next to the gear icon and pick *Reconfigure*. Entity IDs stay the same.
 
-**Remove:** delete the address in *Settings → Devices & services → MOHU Hulladéknaptár*, take the cards off your dashboards, then remove the integration in HACS and restart Home Assistant.
+**Remove:** delete the address in *Settings → Devices & services → MOHU Hulladéknaptár*, take the cards off your dashboards, then remove the integration in the Marketplace (HACS on 2026.10 or older) and restart Home Assistant.
 
 **Language:** Hungarian is the default. Choose English in the first setup step or later in the integration's options. It applies to entity names, calendar events and cards. A card can override it with `language: en`.
 
